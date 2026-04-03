@@ -1,0 +1,23 @@
+name: skin_app
+description: A new Flutter project
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  dio: ^5.4.0
+  dio_cookie_manager: ^3.0.0
+  cookie_jar: ^4.0.8
+  image_picker: ^1.1.2
+  shared_preferences: ^2.5.3
+  camera: ^0.10.5+5   # ✅ MOVED HERE
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

@@ -1,4 +1,8 @@
+// lib/screens/register_screen.dart
+
 import 'package:flutter/material.dart';
+import 'package:skin_app/l10n/app_localizations.dart';
+
 import '../services/api_service.dart';
 import '../colors.dart';
 import '../widgets.dart';
@@ -22,31 +26,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     setState(() => loading = true);
 
-    var res = await ApiService.register(u.text, p.text);
+    final res = await ApiService.register(u.text, p.text);
 
     setState(() => loading = false);
 
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(res["message"] ?? res["error"])));
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(res['message'] ?? res['error'])));
 
-    if (res["message"] != null) Navigator.pop(context);
+    if (res['message'] != null) Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: AppColors.background,
-
-      appBar: AppWidgets.appBar(context, "Register"),
+      appBar: AppWidgets.appBar(context, l10n.registerTitle),
 
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-
             const SizedBox(height: 30),
 
-            // 🔥 ICON
             Container(
               padding: const EdgeInsets.all(25),
               decoration: const BoxDecoration(
@@ -61,7 +64,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
             AppWidgets.input(
               controller: u,
-              label: "Username",
+              label: l10n.username,
               icon: Icons.person,
             ),
 
@@ -69,7 +72,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
             AppWidgets.input(
               controller: p,
-              label: "Password",
+              label: l10n.password,
               icon: Icons.lock,
               isPassword: true,
               showPassword: showPassword,
@@ -82,7 +85,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             loading
                 ? const CircularProgressIndicator()
                 : AppWidgets.button(
-                    text: "Register",
+                    text: l10n.registerButton,
                     icon: Icons.app_registration,
                     onPressed: register,
                   ),

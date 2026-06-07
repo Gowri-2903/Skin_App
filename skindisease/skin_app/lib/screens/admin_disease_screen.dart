@@ -72,20 +72,42 @@ class _AdminDiseaseScreenState extends State<AdminDiseaseScreen> {
   }
 
   Widget card(Map d) {
-    return AppWidgets.card(
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(d["name"] ?? "",
-                style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold)),
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 0),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1FAF4), // same very light green as users screen
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.green.withOpacity(0.07),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
           ),
-          IconButton(
-            icon: const Icon(Icons.edit, color: Colors.green),
-            onPressed: () => editDisease(d),
-          )
         ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 14),
+        child: Row(
+          children: [
+            const Icon(Icons.medical_services_outlined,
+                size: 22, color: Color(0xFF388E3C)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                d["name"] ?? "",
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
+              ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.edit, color: Color(0xFF388E3C)),
+              onPressed: () => editDisease(d),
+            )
+          ],
+        ),
       ),
     );
   }

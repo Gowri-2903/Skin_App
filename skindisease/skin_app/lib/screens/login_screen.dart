@@ -1,4 +1,9 @@
+// lib/screens/login_screen.dart
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:skin_app/l10n/app_localizations.dart';
+
 import '../services/api_service.dart';
 import '../session.dart';
 import '../colors.dart';
@@ -28,46 +33,46 @@ class _LoginScreenState extends State<LoginScreen> {
 
     setState(() => loading = true);
 
-    var res = await ApiService.login(
-      u.text.trim(),
-      p.text.trim(),
-    );
+    final res = await ApiService.login(u.text.trim(), p.text.trim());
 
     setState(() => loading = false);
 
-    if (res["message"] == "Login successful") {
+    if (res['message'] == 'Login successful') {
       UserSession.username = u.text.trim();
-      UserSession.role = res["role"];
+      UserSession.role = res['role'];
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('username', u.text.trim());
+      await prefs.setString('role', res['role']);
 
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => res["role"] == "admin"
+          builder: (_) => res['role'] == 'admin'
               ? const AdminScreen()
               : const HomeScreen(),
         ),
       );
     } else {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(res["error"])));
+          .showSnackBar(SnackBar(content: Text(res['error'] ?? 'Login failed')));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: AppColors.background,
-
-      appBar: AppWidgets.appBar(context, "Login"),
+      appBar: AppWidgets.appBar(context, l10n.loginTitle),
 
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-
             const SizedBox(height: 30),
 
-            // 🔥 ICON WITH GRADIENT
             Container(
               padding: const EdgeInsets.all(25),
               decoration: const BoxDecoration(
@@ -80,8 +85,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
             const SizedBox(height: 20),
 
-            const Text("Welcome Back",
-                style: TextStyle(
+            Text(l10n.welcomeBack,
+                style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textDark)),
@@ -90,7 +95,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
             AppWidgets.input(
               controller: u,
-              label: "Username",
+              label: l10n.username,
               icon: Icons.person,
             ),
 
@@ -98,7 +103,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
             AppWidgets.input(
               controller: p,
-              label: "Password",
+              label: l10n.password,
               icon: Icons.lock,
               isPassword: true,
               showPassword: showPassword,
@@ -111,22 +116,21 @@ class _LoginScreenState extends State<LoginScreen> {
             loading
                 ? const CircularProgressIndicator()
                 : AppWidgets.button(
-                    text: "Login",
+                    text: l10n.loginButton,
                     icon: Icons.login,
                     onPressed: login,
                   ),
 
-            if (widget.role == "user") ...[
+            if (widget.role == 'user') ...[
               const SizedBox(height: 10),
               TextButton(
                 onPressed: () => Navigator.push(
                   context,
-                  MaterialPageRoute(
-                      builder: (_) => const RegisterScreen()),
+                  MaterialPageRoute(builder: (_) => const RegisterScreen()),
                 ),
-                child: const Text("Don't have an account? Register"),
-              )
-            ]
+                child: Text(l10n.noAccount),
+              ),
+            ],
           ],
         ),
       ),

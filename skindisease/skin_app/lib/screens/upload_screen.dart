@@ -1,9 +1,12 @@
+// lib/screens/upload_screen.dart
+
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:skin_app/l10n/app_localizations.dart';
 
 import '../colors.dart';
-import '../widgets.dart'; // ✅ IMPORTANT (you missed this)
+import '../widgets.dart';
 import 'predict_screen.dart';
 
 class UploadScreen extends StatefulWidget {
@@ -15,47 +18,55 @@ class UploadScreen extends StatefulWidget {
 
 class _UploadScreenState extends State<UploadScreen> {
   File? image;
+  bool _picking = false; // ✅ guard against double-tap crash
 
   Future pickImage(ImageSource source) async {
-    final picked = await ImagePicker().pickImage(source: source);
-    if (picked != null) setState(() => image = File(picked.path));
+    // ✅ If picker is already open, ignore the second tap
+    if (_picking) return;
+    setState(() => _picking = true);
+
+    try {
+      final picked = await ImagePicker().pickImage(source: source);
+      if (picked != null) setState(() => image = File(picked.path));
+    } catch (e) {
+      // silently ignore — e.g. user cancelled or already_active edge case
+      debugPrint('ImagePicker error: $e');
+    } finally {
+      if (mounted) setState(() => _picking = false);
+    }
   }
 
-  void goToPredict() {
+  void goToPredict(AppLocalizations l10n) {
     if (image == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please select an image")),
+        SnackBar(content: Text(l10n.selectImage)),
       );
       return;
     }
-
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => PredictScreen(image: image!),
-      ),
+      MaterialPageRoute(builder: (_) => PredictScreen(image: image!)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: AppColors.background,
-
-      appBar: AppWidgets.appBar(context, "Upload Image"),
+      appBar: AppWidgets.appBar(context, l10n.uploadTitle),
 
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
             const SizedBox(height: 10),
 
-            // 🔥 TITLE
-            const Text(
-              "Upload Skin Image",
-              style: TextStyle(
+            Text(
+              l10n.uploadTitle,
+              style: const TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textDark,
@@ -64,14 +75,14 @@ class _UploadScreenState extends State<UploadScreen> {
 
             const SizedBox(height: 6),
 
-            const Text(
-              "Take a photo or choose from gallery",
-              style: TextStyle(color: AppColors.textLight),
+            Text(
+              l10n.uploadSubtitle,
+              style: const TextStyle(color: AppColors.textLight),
             ),
 
             const SizedBox(height: 20),
 
-            // 🔥 IMAGE PREVIEW CARD
+            // Image preview card
             Container(
               height: 220,
               width: double.infinity,
@@ -86,15 +97,15 @@ class _UploadScreenState extends State<UploadScreen> {
                     ? Image.file(image!, fit: BoxFit.cover)
                     : Column(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
-                          Icon(Icons.image,
+                        children: [
+                          const Icon(Icons.image,
                               size: 60, color: AppColors.textLight),
-                          SizedBox(height: 10),
+                          const SizedBox(height: 10),
                           Text(
-                            "No image selected",
-                            style: TextStyle(
-                                color: AppColors.textLight),
-                          )
+                            l10n.noImageSelected,
+                            style:
+                                const TextStyle(color: AppColors.textLight),
+                          ),
                         ],
                       ),
               ),
@@ -102,22 +113,23 @@ class _UploadScreenState extends State<UploadScreen> {
 
             const SizedBox(height: 25),
 
-            // 🔘 BUTTONS
             Row(
               children: [
                 Expanded(
                   child: AppWidgets.button(
-                    text: "Gallery",
+                    text: l10n.gallery,
                     icon: Icons.photo,
-                    onPressed: () => pickImage(ImageSource.gallery),
+                    onPressed:
+                        _picking ? () {} : () => pickImage(ImageSource.gallery),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: AppWidgets.button(
-                    text: "Camera",
+                    text: l10n.camera,
                     icon: Icons.camera_alt,
-                    onPressed: () => pickImage(ImageSource.camera),
+                    onPressed:
+                        _picking ? () {} : () => pickImage(ImageSource.camera),
                   ),
                 ),
               ],
@@ -125,11 +137,10 @@ class _UploadScreenState extends State<UploadScreen> {
 
             const SizedBox(height: 25),
 
-            // 🔥 CONTINUE BUTTON
             AppWidgets.button(
-              text: "Continue to Prediction",
+              text: l10n.continuePrediction,
               icon: Icons.arrow_forward,
-              onPressed: goToPredict,
+              onPressed: () => goToPredict(l10n),
             ),
           ],
         ),

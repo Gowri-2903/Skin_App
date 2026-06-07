@@ -1,7 +1,16 @@
-import 'dart:async';
+// lib/screens/splash_screen.dart
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../colors.dart';
 import 'role_select_screen.dart';
+import 'home_screen.dart';
+import 'admin_screen.dart';
+import '../session.dart';
+
+// ✅ Splash always goes to RoleSelectScreen.
+// Language selection now happens INSIDE role_select_screen after user taps "Continue as User".
+// Admin never needs language selection.
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -11,104 +20,81 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen>
-    with TickerProviderStateMixin {
-
-  late AnimationController _scaleController;
-  late Animation<double> _scale;
+    with SingleTickerProviderStateMixin {
+  late AnimationController _ctrl;
+  late Animation<double> _fade;
 
   @override
   void initState() {
     super.initState();
 
-    _scaleController = AnimationController(
+    _ctrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1000),
+      duration: const Duration(milliseconds: 1200),
     );
+    _fade = CurvedAnimation(parent: _ctrl, curve: Curves.easeIn);
+    _ctrl.forward();
 
-    _scale = Tween<double>(begin: 0.8, end: 1.0).animate(
-      CurvedAnimation(parent: _scaleController, curve: Curves.easeOut),
+    Future.delayed(const Duration(seconds: 2), _navigate);
+  }
+
+  Future<void> _navigate() async {
+    final prefs = await SharedPreferences.getInstance();
+    final username = prefs.getString('username') ?? '';
+    final role = prefs.getString('role') ?? '';
+
+    if (username.isNotEmpty && role.isNotEmpty) {
+      // ✅ Active session — go straight in (locale was saved at login time)
+      UserSession.username = username;
+      UserSession.role = role;
+      _go(role == 'admin' ? const AdminScreen() : const HomeScreen());
+    } else {
+      // ✅ No session — always go to RoleSelectScreen first (in English)
+      _go(const RoleSelectScreen());
+    }
+  }
+
+  void _go(Widget screen) {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => screen),
     );
-
-    _scaleController.forward();
-
-    Timer(const Duration(seconds: 3), () {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const RoleSelectScreen(),
-        ),
-      );
-    });
   }
 
   @override
   void dispose() {
-    _scaleController.dispose();
+    _ctrl.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    // ✅ Splash screen always shows in English (before locale is known)
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: AppColors.aquaGradient,
-        ),
+        decoration: const BoxDecoration(gradient: AppColors.aquaGradient),
         child: Center(
-          child: ScaleTransition(
-            scale: _scale,
+          child: FadeTransition(
+            opacity: _fade,
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-
-                // 🔥 CLEAN LOGO (NO OVER GLOW)
-                Container(
-                  padding: const EdgeInsets.all(22),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white,
-                  ),
-                  child: const Icon(
-                    Icons.health_and_safety,
-                    size: 60,
-                    color: AppColors.primary,
-                  ),
-                ),
-
-                const SizedBox(height: 25),
-
-                const Text(
-                  "DERMASENSE",
+              mainAxisSize: MainAxisSize.min,
+              children: const [
+                Icon(Icons.health_and_safety, size: 90, color: Colors.white),
+                SizedBox(height: 20),
+                Text(
+                  'DERMASENSE',
                   style: TextStyle(
-                    fontSize: 26,
+                    fontSize: 28,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
+                    letterSpacing: 2,
                   ),
                 ),
-
-                const SizedBox(height: 6),
-
-                const Text(
-                  "AI Skin Detection",
-                  style: TextStyle(color: Colors.white70),
+                SizedBox(height: 8),
+                Text(
+                  'Skin Disease Detection',
+                  style: TextStyle(color: Colors.white70, fontSize: 14),
                 ),
-
-                const SizedBox(height: 30),
-
-                const SizedBox(
-                  width: 150,
-                  child: LinearProgressIndicator(
-                    color: Colors.white,
-                    backgroundColor: Colors.white30,
-                  ),
-                ),
-
-                const SizedBox(height: 10),
-
-                const Text(
-                  "Loading...",
-                  style: TextStyle(color: Colors.white70),
-                )
               ],
             ),
           ),

@@ -1,4 +1,8 @@
+// lib/screens/home_screen.dart
+
 import 'package:flutter/material.dart';
+import 'package:skin_app/l10n/app_localizations.dart';
+
 import '../colors.dart';
 import '../session.dart';
 import 'upload_screen.dart';
@@ -18,6 +22,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
 
     final screens = [
       const UploadScreen(),
@@ -32,11 +37,9 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: AppColors.background,
 
       appBar: AppBar(
-        title: const Text("DERMASENSE"),
+        title: Text(l10n.appTitle),
         flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: AppColors.aquaGradient,
-          ),
+          decoration: const BoxDecoration(gradient: AppColors.aquaGradient),
         ),
       ),
 
@@ -46,25 +49,24 @@ class _HomeScreenState extends State<HomeScreen> {
         currentIndex: index,
         selectedItemColor: AppColors.primary,
         onTap: (i) => setState(() => index = i),
-        items: const [
+        items: [
           BottomNavigationBarItem(
-              icon: Icon(Icons.camera_alt), label: "Scan"),
+              icon: const Icon(Icons.camera_alt), label: l10n.scanTab),
           BottomNavigationBarItem(
-              icon: Icon(Icons.history), label: "History"),
+              icon: const Icon(Icons.history), label: l10n.historyTab),
           BottomNavigationBarItem(
-              icon: Icon(Icons.person), label: "Profile"),
+              icon: const Icon(Icons.person), label: l10n.profileTab),
         ],
       ),
 
-      floatingActionButton: UserSession.role == "admin"
+      floatingActionButton: UserSession.role == 'admin'
           ? FloatingActionButton(
               backgroundColor: AppColors.primary,
               child: const Icon(Icons.admin_panel_settings),
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                      builder: (_) => const AdminScreen()),
+                  MaterialPageRoute(builder: (_) => const AdminScreen()),
                 );
               },
             )
